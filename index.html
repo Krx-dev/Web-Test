@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EP Konten - Team Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #fafafa;
+            --bg-secondary: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --border: #e5e5e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+            --pink: #ec4899;
+            --orange: #f97316;
+            --cyan: #06b6d4;
+            --shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: var(--bg-secondary);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid var(--border);
+        }
+
+        .login-box h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .login-box > p {
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .role-card {
+            padding: 20px 16px;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-primary);
+        }
+
+        .role-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .role-card.active {
+            border-color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+
+        .role-card.active.pic { border-color: var(--purple); background: #f5f3ff; }
+        .role-card.active.admin { border-color: var(--accent); background: #eff6ff; }
+        .role-card.active.reels { border-color: var(--pink); background: #fdf2f8; }
+        .role-card.active.carousel { border-color: var(--orange); background: #fff7ed; }
+
+        .role-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .role-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .role-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.2s;
+            background: var(--bg-primary);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--bg-secondary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--text-primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-primary { background: var(--accent); }
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        .btn-purple { background: var(--purple); }
+        .btn-pink { background: var(--pink); }
+        .btn-orange { background: var(--orange); }
+        .btn-cyan { background: var(--cyan); }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+            width: auto;
+        }
+
+        /* Main Layout */
+        .app-container {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding: 20px 24px;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .absen-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .absen-masuk { background: var(--success); color: white; }
+        .absen-pulang { background: var(--danger); color: white; }
+        .absen-done { background: var(--border); color: var(--text-secondary); cursor: not-allowed; }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-meta {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .role-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-pic { background: var(--purple); color: white; }
+        .badge-admin { background: var(--accent); color: white; }
+        .badge-reels { background: var(--pink); color: white; }
+        .badge-carousel { background: var(--orange); color: white; }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 968px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .nav-menu {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .nav-item:hover {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border-left: 3px solid var(--accent);
+        }
+
+        .nav-item.active.pic { border-left-color: var(--purple); }
+        .nav-item.active.admin { border-left-color: var(--accent); }
+        .nav-item.active.reels { border-left-color: var(--pink); }
+        .nav-item.active.carousel { border-left-color: var(--orange); }
+
+        /* KPI Card */
+        .kpi-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 20px;
+        }
+
+        .kpi-header {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-item {
+            margin-bottom: 16px;
+        }
+
+        .kpi-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .kpi-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .kpi-bar {
+            height: 8px;
+            background: var(--bg-primary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .kpi-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .kpi-fill.purple { background: var(--purple); }
+        .kpi-fill.pink { background: var(--pink); }
+        .kpi-fill.orange { background: var(--orange); }
+        .kpi-fill.cyan { background: var(--cyan); }
+
+        /* Main Content */
+        .main-content {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 24px;
+            min-height: 600px;
+        }
+
+        .content-header {
+            margin-bottom: 24px;
+        }
+
+        .content-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .content-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Stats Grid */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-box {
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Content Sections */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Upload Forms */
+        .form-card {
+            background: var(--bg-primary);
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--bg-secondary);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Items List */
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-card {
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .item-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .item-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .type-reels { background: #fce7f3; color: #be185d; }
+        .type-carousel { background: #ffedd5; color: #c2410c; }
+        .type-repost { background: #dbeafe; color: #1e40af; }
+        .type-schedule { background: #e0e7ff; color: #3730a3; }
+
+        .item-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .item-link {
+            color: var(--accent);
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .item-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-approved { background: #dcfce7; color: #166534; }
+        .status-rejected { background: #fee2e2; color: #991b1b; }
+        .status-posted { background: #e0e7ff; color: #3730a3; }
+
+        /* Schedule Calendar */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .calendar-day:hover {
+            background: var(--bg-primary);
+        }
+
+        .calendar-day.weekend {
+            background: #fef3c7;
+            border-color: #fcd34d;
+        }
+
+        .calendar-day.has-content {
+            background: #dbeafe;
+            border-color: #60a5fa;
+            font-weight: 600;
+        }
+
+        /* Team List */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .team-card {
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .team-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .team-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .team-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .team-info span {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Absensi Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow: hidden;
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .location-info {
+            background: var(--bg-primary);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .location-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .location-value {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .time-display {
+            text-align: center;
+            font-size: 48px;
+            font-weight: 800;
+            margin: 24px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--text-primary);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: none;
+            animation: slideIn 0.3s ease;
+            z-index: 2000;
+            font-weight: 500;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .hidden { display: none !important; }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: var(--text-primary);
+            color: white;
+            border-color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-box">
+            <h1>🎯 EP Konten</h1>
+            <p>Pilih role Anda untuk masuk</p>
+            
+            <div class="role-grid">
+                <div class="role-card pic" onclick="selectRole('pic')">
+                    <div class="role-icon">👑</div>
+                    <div class="role-name">PIC</div>
+                    <div class="role-desc">Super Admin</div>
+                </div>
+                <div class="role-card admin" onclick="selectRole('admin')">
+                    <div class="role-icon">📱</div>
+                    <div class="role-name">Admin Medsos</div>
+                    <div class="role-desc">Rizki</div>
+                </div>
+                <div class="role-card reels" onclick="selectRole('reels')">
+                    <div class="role-icon">🎬</div>
+                    <div class="role-name">Reels Editor</div>
+                    <div class="role-desc">Manggar/Aldy</div>
+                </div>
+                <div class="role-card carousel" onclick="selectRole('carousel')">
+                    <div class="role-icon">🎨</div>
+                    <div class="role-name">Carousel Editor</div>
+                    <div class="role-desc">Nadia</div>
+                </div>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" required placeholder="Masukkan username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required placeholder="Masukkan password">
+                </div>
+                <button type="submit" class="btn">Masuk</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="appContainer">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <h1>🎯 EP Konten</h1>
+                <button class="absen-btn absen-masuk" id="absenBtn" onclick="openAbsenModal()">
+                    <span>📍</span>
+                    <span id="absenText">Absen Masuk</span>
+                </button>
+            </div>
+            <div class="user-info">
+                <div class="user-meta">
+                    <div class="user-name" id="currentUserName">User</div>
+                    <div class="user-role" id="currentUserRole">Role</div>
+                </div>
+                <span class="role-badge" id="roleBadge">PIC</span>
+                <button class="logout-btn" onclick="logout()">Keluar</button>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="nav-menu" id="navMenu">
+                    <!-- Navigation items will be inserted here based on role -->
+                </div>
+
+                <!-- KPI Card -->
+                <div class="kpi-card" id="kpiCard">
+                    <div class="kpi-header">Target Bulan Ini</div>
+                    <div id="kpiContent">
+                        <!-- KPI content based on role -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content" id="mainContent">
+                <!-- Content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Absensi Modal -->
+    <div class="modal-overlay" id="absenModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>📍 Absensi Kehadiran</h3>
+            </div>
+            <div class="modal-body">
+                <div class="location-info">
+                    <div class="location-label">Lokasi Anda</div>
+                    <div class="location-value" id="locationText">Mendeteksi lokasi...</div>
+                </div>
+                <div class="time-display" id="clockDisplay">00:00:00</div>
+                <p style="text-align: center; color: var(--text-secondary); font-size: 14px;">
+                    Pastikan Anda berada di area kantor untuk melakukan absensi
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeAbsenModal()" style="flex: 1;">Batal</button>
+                <button class="btn btn-success" onclick="submitAbsen()" style="flex: 2;" id="submitAbsenBtn">
+                    Konfirmasi Absen Masuk
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Database
+        const users = [
+            { username: 'pic', password: 'pic123', role: 'pic', name: 'Pak Bos', target: null },
+            { username: 'rizki', password: 'rizki123', role: 'admin', name: 'Rizki', target: { repost: 20, content: 30 } },
+            { username: 'manggar', password: 'manggar123', role: 'reels', name: 'Manggar', target: 20 },
+            { username: 'aldy', password: 'aldy123', role: 'reels', name: 'Aldy', target: 20 },
+            { username: 'nadia', password: 'nadia123', role: 'carousel', name: 'Nadia', target: 25 }
+        ];
+
+        let contents = [
+            { id: 1, type: 'reels', title: 'Tips Produktivitas', url: 'https://drive.google.com/...', desc: 'Durasi 30 detik', status: 'pending', submittedBy: 'Manggar', date: '2024-03-15', approvedBy: null },
+            { id: 2, type: 'carousel', title: 'Company Culture', url: 'https://drive.google.com/...', desc: '5 slide', status: 'approved', submittedBy: 'Nadia', date: '2024-03-14', approvedBy: 'Pak Bos' },
+            { id: 3, type: 'reels', title: 'Behind the Scene', url: 'https://drive.google.com/...', desc: 'Office tour', status: 'approved', submittedBy: 'Aldy', date: '2024-03-13', approvedBy: 'Pak Bos' }
+        ];
+
+        let absensi = [];
+        let currentUser = null;
+        let selectedRole = null;
+        let currentSection = 'dashboard';
+        let absenStatus = 'belum'; // belum, masuk, pulang
+
+        // Role Selection
+        function selectRole(role) {
+            selectedRole = role;
+            document.querySelectorAll('.role-card').forEach(el => el.classList.remove('active'));
+            document.querySelector(`.role-card.${role}`).classList.add('active');
+        }
+
+        // Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clockDisplay').textContent = now.toLocaleTimeString('id-ID');
+        }
+        setInterval(updateClock, 1000);
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!selectedRole) {
+                showToast('Pilih role terlebih dahulu!', 'error');
+                return;
+            }
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            const user = users.find(u => u.username === username && u.password === password && u.role === selectedRole);
+            
+            if (user) {
+                currentUser = user;
+                showToast(`Selamat datang, ${user.name}!`);
+                initApp();
+            } else {
+                showToast('Username/password salah atau tidak sesuai role!', 'error');
+            }
+        });
+
+        function initApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            
+            document.getElementById('currentUserName').textContent = currentUser.name;
+            document.getElementById('currentUserRole').textContent = getRoleLabel(currentUser.role);
+            
+            const badge = document.getElementById('roleBadge');
+            badge.textContent = getRoleLabel(currentUser.role);
+            badge.className = `role-badge badge-${currentUser.role}`;
+
+            renderNavigation();
+            renderKPI();
+            renderContent();
+            checkAbsenStatus();
+        }
+
+        function getRoleLabel(role) {
+            const labels = {
+                'pic': 'PIC',
+                'admin': 'Admin Medsos',
+                'reels': 'Reels Editor',
+                'carousel': 'Carousel Editor'
+            };
+            return labels[role];
+        }
+
+        function renderNavigation() {
+            const nav = document.getElementById('navMenu');
+            const items = [];
+
+            if (currentUser.role === 'pic') {
+                items.push(
+                    { id: 'dashboard', icon: '📊', label: 'Dashboard' },
+                    { id: 'approval', icon: '✅', label: 'Approval Konten' },
+                    { id: 'team', icon: '👥', label: 'Tim Saya' },
+                    { id: 'absensi', icon: '📍', label: 'Laporan Absensi' }
+                );
+            } else if (currentUser.role === 'admin') {
+                items.push(
+                    { id: 'dashboard', icon: '📅', label: 'Jadwal Posting' },
+                    { id: 'request', icon: '📝', label: 'Pengajuan ACC' },
+                    { id: 'repost', icon: '🔄', label: 'Repost Konten' },
+                    { id: 'history', icon: '📋', label: 'Riwayat' }
+                );
+            } else if (currentUser.role === 'reels') {
+                items.push(
+                    { id: 'dashboard', icon: '🎬', label: 'Dashboard' },
+                    { id: 'submit', icon: '⬆️', label: 'Ajukan Reels' },
+                    { id: 'status', icon: '📊', label: 'Status Pengajuan' }
+                );
+            } else if (currentUser.role === 'carousel') {
+                items.push(
+                    { id: 'dashboard', icon: '🎨', label: 'Dashboard' },
+                    { id: 'submit', icon: '⬆️', label: 'Ajukan Carousel' },
+                    { id: 'status', icon: '📊', label: 'Status Pengajuan' }
+                );
+            }
+
+            nav.innerHTML = items.map(item => `
+                <button class="nav-item ${item.id === currentSection ? 'active ' + currentUser.role : ''}" onclick="switchSection('${item.id}')">
+                    <span>${item.icon}</span>
+                    <span>${item.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function renderKPI() {
+            const kpi = document.getElementById('kpiContent');
+            
+            if (currentUser.role === 'pic') {
+                kpi.innerHTML = `
+                    <div class="kpi-item">
+                        <div class="kpi-label"><span>Repost Rizki</span><span>15/20</span></div>
+                        <div class="kpi-bar"><div class="kpi-fill purple" style="width: 75%"></div></div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-label"><span>Reels Manggar</span><span>12/20</span></div>
+                        <div class="kpi-bar"><div class="kpi-fill pink" style="width: 60%"></div></div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-label"><span>Reels Aldy</span><span>18/20</span></div>
+                        <div class="kpi-bar"><div class="kpi-fill pink" style="width: 90%"></div></div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-label"><span>Carousel Nadia</span><span>22/25</span></div>
+                        <div class="kpi-bar"><div class="kpi-fill orange" style="width: 88%"></div></div>
+                    </div>
+                `;
+            } else if (currentUser.role === 'admin') {
+                const myContents = contents.filter(c => c.submittedBy === 'Rizki' || c.type === 'repost');
+                kpi.innerHTML = `
+                    <div class="kpi-item">
+                        <div class="kpi-label"><span>Repost IG</span><span>15/20</span></div>
+                        <div class="kpi-bar"><div class="kpi-fill purple" style="width: 75%"></div></div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-label"><span>Content Harian</span><span>12/30</span></div>
+                        <div class="kpi-bar"><div class="kpi-fill cyan" style="width: 40%"></div></div>
+                    </div>
+                `;
+            } else if (currentUser.role === 'reels') {
+                const myApproved = contents.filter(c => c.submittedBy === currentUser.name && c.status === 'approved').length;
+                const percent = (myApproved / 20) * 100;
+                kpi.innerHTML = `
+                    <div class="kpi-item">
+                        <div class="kpi-label"><span>Reels Approved</span><span>${myApproved}/20</span></div>
+                        <div class="kpi-bar"><div class="kpi-fill pink" style="width: ${percent}%"></div></div>
+                    </div>
+                    <div style="margin-top: 12px; padding: 12px; background: #fce7f3; border-radius: 8px; font-size: 12px; color: #be185d;">
+                        Target: 20 reels/bulan
+                    </div>
+                `;
+            } else if (currentUser.role === 'carousel') {
+                const myApproved = contents.filter(c => c.submittedBy === currentUser.name && c.status === 'approved').length;
+                const percent = (myApproved / 25) * 100;
+                kpi.innerHTML = `
+                    <div class="kpi-item">
+                        <div class="kpi-label"><span>Carousel Approved</span><span>${myApproved}/25</span></div>
+                        <div class="kpi-bar"><div class="kpi-fill orange" style="width: ${percent}%"></div></div>
+                    </div>
+                    <div style="margin-top: 12px; padding: 12px; background: #ffedd5; border-radius: 8px; font-size: 12px; color: #c2410c;">
+                        Target: 25 carousel/bulan
+                    </div>
+                `;
+            }
+        }
+
+        function renderContent() {
+            const main = document.getElementById('mainContent');
+            
+            if (currentUser.role === 'pic') renderPICContent(main);
+            else if (currentUser.role === 'admin') renderAdminContent(main);
+            else if (currentUser.role === 'reels') renderReelsContent(main);
+            else if (currentUser.role === 'carousel') renderCarouselContent(main);
+        }
+
+        // PIC Content
+        function renderPICContent(container) {
+            if (currentSection === 'dashboard') {
+                container.innerHTML = `
+                    <div class="content-header">
+                        <h2>📊 Dashboard PIC</h2>
+                        <p>Overview performa tim content</p>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <div class="stat-value" style="color: var(--purple);">47</div>
+                            <div class="stat-label">Total Konten Approved</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" style="color: var(--warning);">8</div>
+                            <div class="stat-label">Menunggu Approval</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" style="color: var(--success);">92%</div>
+                            <div class="stat-label">Target Tercapai</div>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h3 style="margin-bottom: 16px;">Aktivitas Terbaru</h3>
+                        <div class="items-list">
+                            ${contents.slice(0, 3).map(c => `
+                                <div class="item-card">
+                                    <div class="item-header">
+                                        <span class="item-type type-${c.type}">${c.type}</span>
+                                        <span class="status-badge status-${c.status}">${c.status}</span>
+                                    </div>
+                                    <div class="item-title">${c.title}</div>
+                                    <div class="item-meta">
+                                        <span>Oleh: ${c.submittedBy}</span>
+                                        <span>${c.date}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (currentSection === 'approval') {
+                const pending = contents.filter(c => c.status === 'pending');
+                container.innerHTML = `
+                    <div class="content-header">
+                        <h2>✅ Approval Konten</h2>
+                        <p>Review dan approve konten dari tim</p>
+                    </div>
+                    <div class="filter-bar">
+                        <button class="filter-btn active" onclick="filterApproval('all')">Semua</button>
+                        <button class="filter-btn" onclick="filterApproval('reels')">Reels</button>
+                        <button class="filter-btn" onclick="filterApproval('carousel')">Carousel</button>
+                    </div>
+                    <div class="items-list" id="approvalList">
+                        ${pending.length === 0 ? '<div class="empty-state"><div class="empty-state-icon">🎉</div><p>Tidak ada konten pending</p></div>' : 
+                          pending.map(c => `
+                            <div class="item-card">
+                                <div class="item-header">
+                                    <span class="item-type type-${c.type}">${c.type}</span>
+                                    <span class="status-badge status-pending">Menunggu</span>
+                                </div>
+                                <div class="item-title">${c.title}</div>
+                                <a href="${c.url}" target="_blank" class="item-link">${c.url}</a>
+                                ${c.desc ? `<p style="margin-top: 8px; font-size: 13px; color: var(--text-secondary);">${c.desc}</p>` : ''}
+                                <div class="item-meta">
+                                    <span>👤 ${c.submittedBy}</span>
+                                    <span>📅 ${c.date}</span>
+                                </div>
+                                <div class="item-actions">
+                                    <button class="btn btn-success btn-sm" onclick="approveContent(${c.id})">✓ Approve</button>
+                                    <button class="btn btn-danger btn-sm" onclick="rejectContent(${c.id})">✗ Revisi</button>
+                                </div>
+                            </div>
+                          `).join('')}
+                    </div>
+                `;
+            } else if (currentSection === 'team') {
+                container.innerHTML = `
+                    <div class="content-header">
+                        <h2>👥 Tim Saya</h2>
+                        <p>Monitoring performa anggota tim</p>
+                    </div>
+                    <div class="team-grid">
+                        ${users.filter(u => u.role !== 'pic').map(u => `
+                            <div class="team-card">
+                                <div class="team-header">
+                                    <div class="team-avatar">${u.name[0]}</div>
+                                    <div class="team-info">
+                                        <h4>${u.name}</h4>
+                                        <span>${getRoleLabel(u.role)}</span>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 12px;">
+                                    <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
+                                        <span>Progress</span>
+                                        <span style="font-weight: 600;">${Math.floor(Math.random() * 40 + 60)}%</span>
+                                    </div>
+                                    <div class="kpi-bar"><div class="kpi-fill ${u.role === 'admin' ? 'purple' : u.role === 'reels' ? 'pink' : 'orange'}" style="width: ${Math.floor(Math.random() * 40 + 60)}%"></div></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        // Admin (Rizki) Content
+        function renderAdminContent(container) {
+            if (currentSection === 'dashboard') {
+                container.innerHTML = `
+                    <div class="content-header">
+                        <h2>📅 Jadwal Posting</h2>
+                        <p>Kalender posting konten</p>
+                    </div>
+                    <div class="form-card">
+                        <h3 style="margin-bottom: 16px;">Maret 2024</h3>
+                        <div class="calendar-grid">
+                            ${Array.from({length: 31}, (_, i) => {
+                                const day = i + 1;
+                                const isWeekend = (day % 7 === 0 || day % 7 === 6);
+                                const hasContent = [3, 5, 7, 10, 12, 14, 17, 19, 21, 24, 26, 28].includes(day);
+                                return `<div class="calendar-day ${isWeekend ? 'weekend' : ''} ${hasContent ? 'has-content' : ''}" onclick="showDayDetail(${day})">${day}</div>`;
+                            }).join('')}
+                        </div>
+                        <div style="margin-top: 20px; display: flex; gap: 16px; font-size: 13px;">
+                            <div style="display: flex; align-items: center; gap: 6px;"><div style="width: 12px; height: 12px; background: #fef3c7; border-radius: 3px; border: 1px solid #fcd34d;"></div> Weekend (Repost)</div>
+                            <div style="display: flex; align-items: center; gap: 6px;"><div style="width: 12px; height: 12px; background: #dbeafe; border-radius: 3px; border: 1px solid #60a5fa;"></div> Content Schedule</div>
+                        </div>
+                    </div>
+                `;
+            } else if (currentSection === 'request') {
+                container.innerHTML = `
+                    <div class="content-header">
+                        <h2>📝 Pengajuan ACC</h2>
+                        <p>Ajukan approval untuk caption, referensi, dan musik</p>
+                    </div>
+                    <div class="form-card">
+                        <form onsubmit="submitAdminRequest(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Tipe Pengajuan</label>
+                                    <select id="reqType" required>
+                                        <option value="caption">Caption Post</option>
+                                        <option value="referensi">Referensi Konten</option>
+                                        <option value="musik">Tema Musik</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Untuk Tanggal</label>
+                                    <input type="date" required style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Detail / Link</label>
+                                <textarea placeholder="Masukkan detail caption, link referensi, atau judul musik..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Ajukan ke PIC</button>
+                        </form>
+                    </div>
+                    <h3 style="margin: 24px 0 16px;">Riwayat Pengajuan</h3>
+                    <div class="items-list">
+                        <div class="item-card">
+                            <div class="item-header">
+                                <span class="item-type type-schedule">Caption</span>
+                                <span class="status-badge status-approved">Approved</span>
+                            </div>
+                            <div class="item-title">Caption untuk Reels 15 Maret</div>
+                            <div class="item-meta">
+                                <span>📅 Diajukan: 14 Maret 2024</span>
+                                <span>✓ Approved by: Pak Bos</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (currentSection === 'repost') {
+                container.innerHTML = `
+                    <div class="content-header">
+                        <h2>🔄 Repost Konten</h2>
+                        <p>Kelola repost IG (Target: 20/bulan)</p>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-box" style="border-color: var(--purple);">
+                            <div class="stat-value" style="color: var(--purple);">15</div>
+                            <div class="stat-label">Sudah Repost</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">5</div>
+                            <div class="stat-label">Sisa Target</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-purple btn-sm" style="margin-bottom: 20px;" onclick="addRepost()">+ Tambah Repost</button>
+                    <div class="items-list">
+                        <div class="item-card">
+                            <div class="item-header">
+                                <span class="item-type type-repost">Repost</span>
+                                <span class="status-badge status-posted">Posted</span>
+                            </div>
+                            <div class="item-title">Repost: Tips Marketing Digital</div>
+                            <div class="item-meta">
+                                <span>📅 15 Maret 2024</span>
+                                <span>👤 Original: @marketing.expert</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Reels Editor Content
+        function renderReelsContent(container) {
+            if (currentSection === 'dashboard') {
+                const myContents = contents.filter(c => c.submittedBy === currentUser.name);
+                const approved = myContents.filter(c => c.status === 'approved').length;
+                container.innerHTML = `
+                    <div class="content-header">
+                        <h2>🎬 Dashboard Reels Editor</h2>
+                        <p>Halo ${currentUser.name}! Kelola produksi reels Anda</p>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-box" style="border-color: var(--pink);">
+                            <div class="stat-value" style="color: var(--pink);">${approved}</div>
+                            <div class="stat-label">Reels Approved</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">${20 - approved}</div>
+                            <div class="stat-label">Sisa Target</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">${myContents.filter(c => c.status === 'pending').length}</div>
+                            <div class="stat-label">Menunggu Review</div>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h3 style="margin-bottom: 16px;">🎯 Target Bulan Ini</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 16px;">Anda harus memproduksi <strong>20 reels</strong> yang di-approve oleh PIC.</p>
+                        <div style="background: #fce7f3; padding: 16px; border-radius: 8px; border-left: 4px solid var(--pink);">
+                            <strong>💡 Tips:</strong> Pastikan reels memiliki hook di 3 detik pertama dan CTA yang jelas di akhir video.
+                        </div>
+                    </div>
+                `;
+            } else if (currentSection === 'submit') {
+                container.innerHTML = `
+                    <div class="content-header">
+                        <h2>⬆️ Ajukan Reels</h2>
+                        <p>Submit reels untuk review PIC</p>
+                    </div>
+                    <div class="form-card">
+                        <form onsubmit="submitContent(event, 'reels')">
+                            <div class="form-group">
+                                <label>Judul Reels</label>
+                                <input type="text" id="contentTitle" required placeholder="Contoh: Tips Produktivitas WFH" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+                            </div>
+                            <div class="form-group">
+                                <label>Link Google Drive</label>
+                                <input type="url" id="contentUrl" required placeholder="https://drive.google.com/..." style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+                            </div>
+                            <div class="form-group">
+                                <label>Deskripsi / Catatan</label>
+                                <textarea id="contentDesc" placeholder="Durasi, konsep, music yang digunakan, dll..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-pink">Ajukan Reels</button>
+                        </form>
+                    </div>
+                `;
+            } else if (currentSection === 'status') {
+                const myContents = contents.filter(c => c.submittedBy === currentUser.name);
+                container.innerHTML = `
+                    <div class="content-header">
+                        <h2>📊 Status Pengajuan</h2>
+                        <p>Tracking status reels Anda</p>
+                    </div>
+                    <div class="items-list">
+                        ${myContents.length === 0 ? '<div class="empty-state"><div class="empty-state-icon">🎬</div><p>Belum ada pengajuan</p></div>' :
+                          myContents.map(c => `
+                            <div class="item-card">
+                                <div class="item-header">
+                                    <span class="item-type type-reels">Reels</span>
+                                    <span class="status-badge status-${c.status}">${c.status}</span>
+                                </div>
+                                <div class="item-title">${c.title}</div>
+                                <a href="${c.url}" class="item-link" target="_blank">${c.url}</a>
+                                ${c.desc ? `<p style="margin-top: 8px; font-size: 13px; color: var(--text-secondary);">${c.desc}</p>` : ''}
+                                <div class="item-meta">
+                                    <span>📅 ${c.date}</span>
+                                    ${c.approvedBy ? `<span>✓ By: ${c.approvedBy}</span>` : ''}
+                                </div>
+                            </div>
+                          `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        // Carousel Editor Content
+        function renderCarouselContent(container) {
+            if (currentSection === 'dashboard') {
+                const myContents = contents.filter(c => c.submittedBy === currentUser.name);
+                const approved = myContents.filter(c => c.status === 'approved').length;
+                container.innerHTML = `
+                    <div class="content-header">
+                        <h2>🎨 Dashboard Carousel Editor</h2>
+                        <p>Halo ${currentUser.name}! Kelola desain carousel Anda</p>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-box" style="border-color: var(--orange);">
+                            <div class="stat-value" style="color: var(--orange);">${approved}</div>
+                            <div class="stat-label">Carousel Approved</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">${25 - approved}</div>
+                            <div class="stat-label">Sisa Target</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">${myContents.filter(c => c.status === 'pending').length}</div>
+                            <div class="stat-label">Menunggu Review</div>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <h3 style="margin-bottom: 16px;">🎯 Target Bulan Ini</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 16px;">Anda harus memproduksi <strong>25 carousel</strong> yang di-approve oleh PIC.</p>
+                        <div style="background: #ffedd5; padding: 16px; border-radius: 8px; border-left: 4px solid var(--orange);">
+                            <strong>💡 Tips:</strong> Gunakan font yang readable dan pastikan warna kontras sesuai brand guidelines.
+                        </div>
+                    </div>
+                `;
+            } else if (currentSection === 'submit') {
+                container.innerHTML = `
+                    <div class="content-header">
+                        <h2>⬆️ Ajukan Carousel</h2>
+                        <p>Submit desain carousel untuk review PIC</p>
+                    </div>
+                    <div class="form-card">
+                        <form onsubmit="submitContent(event, 'carousel')">
+                            <div class="form-group">
+                                <label>Judul Carousel</label>
+                                <input type="text" id="contentTitle" required placeholder="Contoh: 5 Tips SEO 2024" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+                            </div>
+                            <div class="form-group">
+                                <label>Link Google Drive / Figma</label>
+                                <input type="url" id="contentUrl" required placeholder="https://drive.google.com/... atau https://figma.com/..." style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+                            </div>
+                            <div class="form-group">
+                                <label>Jumlah Slide</label>
+                                <input type="number" id="slideCount" min="1" max="10" value="5" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+                            </div>
+                            <div class="form-group">
+                                <label>Catatan Desain</label>
+                                <textarea id="contentDesc" placeholder="Warna tema, font utama, konsep desain..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-orange">Ajukan Carousel</button>
+                        </form>
+                    </div>
+                `;
+            } else if (currentSection === 'status') {
+                const myContents = contents.filter(c => c.submittedBy === currentUser.name);
+                container.innerHTML = `
+                    <div class="content-header">
+                        <h2>📊 Status Pengajuan</h2>
+                        <p>Tracking status carousel Anda</p>
+                    </div>
+                    <div class="items-list">
+                        ${myContents.length === 0 ? '<div class="empty-state"><div class="empty-state-icon">🎨</div><p>Belum ada pengajuan</p></div>' :
+                          myContents.map(c => `
+                            <div class="item-card">
+                                <div class="item-header">
+                                    <span class="item-type type-carousel">Carousel</span>
+                                    <span class="status-badge status-${c.status}">${c.status}</span>
+                                </div>
+                                <div class="item-title">${c.title}</div>
+                                <a href="${c.url}" class="item-link" target="_blank">${c.url}</a>
+                                ${c.desc ? `<p style="margin-top: 8px; font-size: 13px; color: var(--text-secondary);">${c.desc}</p>` : ''}
+                                <div class="item-meta">
+                                    <span>📅 ${c.date}</span>
+                                    ${c.approvedBy ? `<span>✓ By: ${c.approvedBy}</span>` : ''}
+                                </div>
+                            </div>
+                          `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        // Actions
+        function switchSection(section) {
+            currentSection = section;
+            renderNavigation();
+            renderContent();
+        }
+
+        function submitContent(e, type) {
+            e.preventDefault();
+            const newContent = {
+                id: Date.now(),
+                type: type,
+                title: document.getElementById('contentTitle').value,
+                url: document.getElementById('contentUrl').value,
+                desc: document.getElementById('contentDesc')?.value || '',
+                status: 'pending',
+                submittedBy: currentUser.name,
+                date: new Date().toISOString().split('T')[0],
+                approvedBy: null
+            };
+            contents.unshift(newContent);
+            showToast(`${type === 'reels' ? 'Reels' : 'Carousel'} berhasil diajukan!`);
+            renderKPI();
+            switchSection('status');
+        }
+
+        function submitAdminRequest(e) {
+            e.preventDefault();
+            showToast('Pengajuan berhasil dikirim ke PIC!');
+            e.target.reset();
+        }
+
+        function approveContent(id) {
+            const item = contents.find(c => c.id === id);
+            if (item) {
+                item.status = 'approved';
+                item.approvedBy = currentUser.name;
+                showToast('Konten berhasil di-approve!');
+                renderContent();
+                renderKPI();
+            }
+        }
+
+        function rejectContent(id) {
+            const note = prompt('Masukkan catatan revisi:');
+            if (note) {
+                const item = contents.find(c => c.id === id);
+                item.status = 'rejected';
+                item.revisiNote = note;
+                showToast('Revisi telah diminta!');
+                renderContent();
+            }
+        }
+
+        function addRepost() {
+            showToast('Fitur tambah repost (simulasi)');
+        }
+
+        function showDayDetail(day) {
+            showToast(`Detail jadwal hari ${day} Maret`);
+        }
+
+        // Absensi System
+        function checkAbsenStatus() {
+            const today = new Date().toISOString().split('T')[0];
+            const myAbsen = absensi.find(a => a.user === currentUser.name && a.date === today);
+            
+            const btn = document.getElementById('absenBtn');
+            const text = document.getElementById('absenText');
+            
+            if (myAbsen) {
+                if (myAbsen.pulang) {
+                    absenStatus = 'pulang';
+                    btn.className = 'absen-btn absen-done';
+                    text.textContent = 'Sudah Absen';
+                    btn.disabled = true;
+                } else {
+                    absenStatus = 'masuk';
+                    btn.className = 'absen-btn absen-pulang';
+                    text.textContent = 'Absen Pulang';
+                }
+            }
+        }
+
+        function openAbsenModal() {
+            if (absenStatus === 'pulang') return;
+            
+            document.getElementById('absenModal').classList.add('active');
+            
+            // Get location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        document.getElementById('locationText').textContent = 
+                            `Lat: ${position.coords.latitude.toFixed(4)}, Long: ${position.coords.longitude.toFixed(4)} (Kantor Pusat)`;
+                    },
+                    () => {
+                        document.getElementById('locationText').textContent = 'Lokasi tidak dapat diakses';
+                    }
+                );
+            }
+            
+            document.getElementById('submitAbsenBtn').textContent = 
+                absenStatus === 'belum' ? 'Konfirmasi Absen Masuk' : 'Konfirmasi Absen Pulang';
+        }
+
+        function closeAbsenModal() {
+            document.getElementById('absenModal').classList.remove('active');
+        }
+
+        function submitAbsen() {
+            const today = new Date().toISOString().split('T')[0];
+            const time = new Date().toLocaleTimeString('id-ID');
+            
+            if (absenStatus === 'belum') {
+                absensi.push({
+                    user: currentUser.name,
+                    date: today,
+                    masuk: time,
+                    pulang: null,
+                    location: 'Kantor Pusat'
+                });
+                showToast('Absen masuk berhasil! Selamat bekerja 🎉');
+                absenStatus = 'masuk';
+            } else {
+                const record = absensi.find(a => a.user === currentUser.name && a.date === today);
+                if (record) record.pulang = time;
+                showToast('Absen pulang berhasil! Hati-hati di jalan 👋');
+                absenStatus = 'pulang';
+            }
+            
+            closeAbsenModal();
+            checkAbsenStatus();
+        }
+
+        function logout() {
+            currentUser = null;
+            absenStatus = 'belum';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.querySelectorAll('.role-card').forEach(el => el.classList.remove('active'));
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.background = type === 'error' ? 'var(--danger)' : 'var(--text-primary)';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Close modal on outside click
+        document.getElementById('absenModal').addEventListener('click', function(e) {
+            if (e.target === this) closeAbsenModal();
+        });
+    </script>
+</body>
+</html>
